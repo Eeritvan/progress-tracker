@@ -1,32 +1,39 @@
-import { createEffect } from "solid-js";
-import AboutData from "./data";
+import { For } from "solid-js";
+import TrackerData from "./data";
 import { createForm } from "@tanstack/solid-form";
-import { API_URL } from "../../lib/constants";
 import { action, useAction } from "@solidjs/router";
-// import { addTracker } from "./api";
+import {
+  newTracker,
+  deleteTracker as deleteTrackerApi,
+  completeTracker as completeTrackerApi,
+  deleteTrackerCompletion as deleteTrackerCompletionApi,
+} from "./api";
+import type { UUID } from "node:crypto";
 
 export const addTracker = action(async (body: any) => {
-  const response = await fetch(`${API_URL}/trackers/new`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    credentials: 'include'
-  });
-
-  if (!response.ok) {
-    throw new Error('ggs');
-  }
-
-  return response.json();
+  return await newTracker(body)
 }, 'trackers');
 
-const Trackers = () => {
-  const testng = AboutData();
-  const addNew = useAction(addTracker)
+export const deleteTracker = action(async (id: UUID) => {
+  return await deleteTrackerApi(id)
+});
 
-  createEffect(() => {
-    console.log(testng());
-  });
+export const completeTracker = action(async (id: UUID) => {
+  return await completeTrackerApi(id)
+});
+
+export const deleteTrackerCompletion = action(async (id: UUID) => {
+  return await deleteTrackerCompletionApi(id)
+});
+
+const Trackers = () => {
+  const today = `${Temporal.Now.plainDateISO()}T00:00:00Z`;
+
+  const trackers = TrackerData();
+  const addNew = useAction(addTracker)
+  const deleteExisting = useAction(deleteTracker)
+  const complete = useAction(completeTracker)
+  const uncomplete = useAction(deleteTrackerCompletion)
 
   const form = createForm(() => ({
     defaultValues: {
@@ -77,6 +84,37 @@ const Trackers = () => {
           add new
         </button>
       </form>
+
+      <li>
+        <For each={trackers()}>
+          {(tracker) => (
+            <ul>
+              {tracker.title}
+              <button
+                onClick={() => deleteExisting(tracker.id)}
+              >
+                - delete
+              </button>
+
+              {tracker.completedDays.includes(today)
+                ? (
+                  <button
+                    onClick={() => uncomplete(tracker.id)}
+                  >
+                    - uncomplete
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => complete(tracker.id)}
+                  >
+                    - complete
+                  </button>
+                )
+              }
+            </ul>
+          )}
+        </For>
+      </li>
     </div>
   )
 }

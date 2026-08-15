@@ -17,7 +17,7 @@ const Login = () => {
 		  // console.log(value)
 			// should this be a mutation?
 			const resp = await login(value);
-			setUser({ id: resp.ID, name: resp.Name });
+			setUser({ id: resp.id, name: resp.name });
 		},
 	}));
 

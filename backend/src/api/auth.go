@@ -42,7 +42,12 @@ func (s *Server) Login(c *echo.Context) error {
 	jwtCookie := utils.CreateJWTCookie(jwtToken)
 	c.SetCookie(jwtCookie)
 
-	return c.JSON(http.StatusOK, queryRes)
+	resp := models.UserCredentials{
+		ID:   queryRes.ID,
+		Name: queryRes.Name,
+	}
+
+	return c.JSON(http.StatusOK, resp)
 }
 
 // (POST /auth/signup)
@@ -75,7 +80,12 @@ func (s *Server) Signup(c *echo.Context) error {
 	jwtCookie := utils.CreateJWTCookie(jwtToken)
 	c.SetCookie(jwtCookie)
 
-	return c.JSON(http.StatusCreated, queryRes)
+	resp := models.UserCredentials{
+		ID:   queryRes.ID,
+		Name: queryRes.Name,
+	}
+
+	return c.JSON(http.StatusCreated, resp)
 }
 
 // (POST /totp/enable)

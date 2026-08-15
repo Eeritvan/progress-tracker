@@ -1,8 +1,7 @@
 import { lazy } from "solid-js";
 import type { RouteDefinition } from "@solidjs/router";
-
-import Home from "./pages/home";
-import AboutData from "./pages/about.data";
+import Trackers from "./modules/trackers";
+import TrackerData from "./modules/trackers/data";
 
 export const routes: RouteDefinition[] = [
   {
@@ -10,16 +9,8 @@ export const routes: RouteDefinition[] = [
     children: [
       {
         path: "/",
-        component: Home,
-      },
-      {
-        path: "/trackers",
-        component: lazy(() => import("./modules/trackers")),
-      },
-      {
-        path: "/about",
-        component: lazy(() => import("./pages/about")),
-        preload: AboutData,
+        component: Trackers,
+        preload: TrackerData
       },
       {
         path: "/me",

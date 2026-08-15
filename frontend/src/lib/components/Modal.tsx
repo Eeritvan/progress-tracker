@@ -25,7 +25,6 @@ const Modal: ParentComponent<ModalProps> = (props) => {
 
   return (
     <dialog
-      // class="m-auto backdrop:bg-black/80"
       class={`m-auto backdrop:bg-black/80 ${props.class}`}
       onClose={props.onClose}
       ref={(el) => (dialogElement = el)}

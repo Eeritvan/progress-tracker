@@ -19,9 +19,21 @@ func (s *Server) GetTrackers(c *echo.Context) error {
 	}
 
 	ctx := c.Request().Context()
-	queryResp, _ := s.queries.GetTracker(ctx, userId)
+	queryResp, err := s.queries.GetTracker(ctx, userId)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, nil)
+	}
 
-	return c.JSON(http.StatusOK, queryResp)
+	resp := make([]models.Tracker, len(queryResp))
+	for i, tracker := range queryResp {
+		resp[i] = models.Tracker{
+			ID:            tracker.ID,
+			Title:         tracker.Title,
+			Description:   tracker.Description,
+			CompletedDays: &tracker.CompletedDays,
+		}
+	}
+	return c.JSON(http.StatusOK, resp)
 }
 
 // (POST /trackers/new)
@@ -41,13 +53,22 @@ func (s *Server) AddTracker(c *echo.Context) error {
 	}
 
 	ctx := c.Request().Context()
-	queryResp, _ := s.queries.AddTracker(ctx, sqlc.AddTrackerParams{
+	queryResp, err := s.queries.AddTracker(ctx, sqlc.AddTrackerParams{
 		OwnerID:     userId,
 		Title:       body.Title,
 		Description: body.Description,
 	})
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, nil)
+	}
 
-	return c.JSON(http.StatusOK, queryResp)
+	resp := models.Tracker{
+		ID:          queryResp.ID,
+		Title:       queryResp.Title,
+		Description: queryResp.Description,
+	}
+
+	return c.JSON(http.StatusOK, resp)
 }
 
 // (PATCH /trackers/edit/:id)
@@ -69,14 +90,23 @@ func (s *Server) EditTracker(c *echo.Context) error {
 	}
 
 	ctx := c.Request().Context()
-	queryResp, _ := s.queries.EditTracker(ctx, sqlc.EditTrackerParams{
+	queryResp, err := s.queries.EditTracker(ctx, sqlc.EditTrackerParams{
 		ID:          trackerId,
 		OwnerID:     userId,
 		Title:       body.Title,
 		Description: body.Description,
 	})
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, nil)
+	}
 
-	return c.JSON(http.StatusOK, queryResp)
+	resp := models.Tracker{
+		ID:          queryResp.ID,
+		Title:       queryResp.Title,
+		Description: queryResp.Description,
+	}
+
+	return c.JSON(http.StatusOK, resp)
 }
 
 // (POST /trackers/:id/complete)

@@ -3,9 +3,8 @@ import { fetchTrackers } from './api';
 
 const getTrackers = query(fetchTrackers, 'trackers');
 
-const AboutData = () => {
+const TrackerData = () => {
   return createAsync(() => getTrackers());
 };
 
-export default AboutData;
-// export type AboutDataType = typeof AboutData;
+export default TrackerData;

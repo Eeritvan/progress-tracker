@@ -45,6 +45,11 @@ const NavBar = () => {
           label="Home"
           icon={<House size={18} />}
         />
+        {/*<Item*/}
+          {/*// href="/"
+          // label=""
+          // icon={<House size={18} />}*/}
+        {/*/>*/}
 
         <button
           class="flex mt-auto px-4 py-2 rounded hover:bg-gray-300 [anchor-name:--menu]"
