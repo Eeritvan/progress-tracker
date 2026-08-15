@@ -2,16 +2,18 @@ ARG GO_VERSION=1.26.4
 ARG ALPINE_VERSION=3.23
 
 # build frontend
-FROM node:24-alpine AS frontend-build
+FROM ghcr.io/pnpm/pnpm:11.22.0 AS frontend-build
 
 WORKDIR /app
 
-COPY frontend/package*.json  ./
-RUN npm ci
+RUN pnpm runtime set node 24 -g
+
+COPY frontend/package.json frontend/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
 COPY frontend .
 
-RUN npm run build
+RUN pnpm run build
 
 
 # build backend
