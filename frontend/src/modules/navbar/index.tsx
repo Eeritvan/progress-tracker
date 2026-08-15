@@ -1,4 +1,4 @@
-import { createSignal, JSX } from "solid-js"
+import { createSignal, type JSX } from "solid-js"
 import { A } from "@solidjs/router"
 import House from "lucide-solid/icons/house"
 import Popover from "../../lib/components/Popover"

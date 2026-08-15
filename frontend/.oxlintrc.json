@@ -1,12 +1,15 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc"],
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
   "categories": {
     "correctness": "error"
   },
   "rules": {
     "eqeqeq": ["error", "always"],
-    "prefer-const": "error"
+    "prefer-const": "error",
+    "import/no-commonjs": "error",
+    "no-duplicate-imports": "error",
+    "typescript/consistent-type-imports": "error"
   },
   "env": {
     "builtin": true

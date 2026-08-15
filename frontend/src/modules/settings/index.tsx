@@ -2,7 +2,7 @@ import Modal from "../../lib/components/Modal"
 import UserRoundCog from 'lucide-solid/icons/user-round-cog';
 import SettingsIcon from 'lucide-solid/icons/settings';
 import DatabaseX from 'lucide-solid/icons/database-x';
-import { createSignal, JSX, Match, Switch } from "solid-js";
+import { createSignal, type JSX, Match, Switch } from "solid-js";
 import UserTab from "./UserTab";
 import DataTab from "./DataTab";
 

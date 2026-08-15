@@ -1,4 +1,4 @@
-import { type Accessor, createContext, createSignal, onMount, ParentComponent, type Setter, useContext } from "solid-js"
+import { type Accessor, createContext, createSignal, onMount, type ParentComponent, type Setter, useContext } from "solid-js"
 import { API_URL } from "../constants"
 
 declare global {
