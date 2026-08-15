@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Tracker struct {
@@ -26,4 +27,12 @@ type User struct {
 	ID           uuid.UUID
 	Name         string
 	PasswordHash string
+	Totp         *string
+}
+
+type UserRecoveryCode struct {
+	ID       int32
+	UserID   uuid.UUID
+	CodeHash string
+	UsedAt   pgtype.Timestamptz
 }

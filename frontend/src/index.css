@@ -1,2 +1,14 @@
 @import "tailwindcss";
 @plugin "tailwindcss-motion";
+
+[popover] {
+  position-area: top;
+  margin: initial;
+  opacity: 0;
+  transform: translateY(4px) scale(0.98);
+}
+
+[popover]:popover-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}

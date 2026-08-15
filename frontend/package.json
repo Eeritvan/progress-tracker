@@ -10,13 +10,15 @@
     "build": "vite build",
     "serve": "vite preview",
     "lint": "oxlint",
-    "lint:fix": "oxlint --fix"
+    "lint:fix": "oxlint --fix",
+    "tsc": "tsc"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.2",
     "oxlint": "^1.73.0",
     "solid-devtools": "^0.34.3",
     "tailwindcss": "^4.3.2",
+    "tailwindcss-motion": "^1.1.1",
     "typescript": "^7.0.2",
     "vite": "^8.1.4",
     "vite-plugin-solid": "^2.11.12"
@@ -24,10 +26,10 @@
   "dependencies": {
     "@solidjs/router": "^0.16.1",
     "@tanstack/solid-form": "^1.33.1",
+    "lean-qr": "^2.7.2",
     "lucide-solid": "^1.28.0",
     "solid-js": "^1.9.14",
-    "solid-transition-group": "^0.3.0",
-    "tailwindcss-motion": "^1.1.1"
+    "solid-transition-group": "^0.3.0"
   },
   "overrides": {
     "vite": "^8.1.4"

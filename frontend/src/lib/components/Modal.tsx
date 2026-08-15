@@ -3,6 +3,7 @@ import { createEffect, type ParentComponent } from 'solid-js';
 type ModalProps = {
   open: boolean;
   onClose: () => void;
+  class?: string;
 };
 
 const Modal: ParentComponent<ModalProps> = (props) => {
@@ -24,13 +25,12 @@ const Modal: ParentComponent<ModalProps> = (props) => {
 
   return (
     <dialog
-      class="m-auto backdrop:bg-black/80 rounded-2xl w-170"
+      // class="m-auto backdrop:bg-black/80"
+      class={`m-auto backdrop:bg-black/80 ${props.class}`}
       onClose={props.onClose}
       ref={(el) => (dialogElement = el)}
     >
-      <div>
-        {props.children}
-      </div>
+      {props.children}
     </dialog>
   );
 };

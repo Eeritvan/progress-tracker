@@ -6,12 +6,12 @@ import AboutData from "./pages/about.data";
 
 export const routes: RouteDefinition[] = [
   {
-    path: "/",
-    component: Home,
-  },
-  {
     component: lazy(() => import('./lib/layouts/ProtectedLayout')),
     children: [
+      {
+        path: "/",
+        component: Home,
+      },
       {
         path: "/trackers",
         component: lazy(() => import("./modules/trackers")),
