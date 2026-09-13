@@ -2,6 +2,7 @@ import { createForm } from "@tanstack/solid-form";
 import { login } from "./api";
 import { useUserContext } from "../../lib/context/auth";
 import SecureInput from "../../lib/components/SecureInput";
+import OTP from "../../lib/components/OTP";
 
 const Login = () => {
 	const { user, setUser } = useUserContext();
@@ -22,7 +23,7 @@ const Login = () => {
 	}));
 
 	return (
-		<>
+		<div>
 			<form
 				method="post"
 				onSubmit={(e) => {
@@ -59,7 +60,13 @@ const Login = () => {
 				/>
 				<button>login</button>
 			</form>
-		</>
+			<br />
+			<br />
+			<br />
+			<br />
+			<br />
+			<OTP />
+		</div>
 	);
 };
 

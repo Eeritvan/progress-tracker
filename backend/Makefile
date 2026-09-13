@@ -25,7 +25,7 @@ build: clean frontend_build
 	GOEXPERIMENT=jsonv2 $(GOBUILD) -o $(BINARY_NAME)
 
 frontend_build:
-	cd ../frontend && npm run build && rm -rf ../backend/dist && mv dist ../backend/dist
+	cd ../frontend && pnpm run build && rm -rf ../backend/dist && mv dist ../backend/dist
 
 clean:
 	rm -f $(binary_name) && rm -rf tmp && rm -rf dist
