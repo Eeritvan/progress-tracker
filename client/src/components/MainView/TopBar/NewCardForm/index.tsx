@@ -1,49 +1,42 @@
+import { revalidateLogic, useForm } from '@tanstack/react-form'
+import { useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
 import Button from '@/lib/components/Button'
 import FormField from '@/lib/components/FormField'
 import ColorSelector from './ColorSelector'
 import IconSelector from './IconSelector'
-import { SubmitHandler, useForm } from 'react-hook-form'
-import { valibotResolver } from '@hookform/resolvers/valibot'
 import useCardsSlice, { Card } from '@/lib/store/cardListStore'
-import {
-  object,
-  pipe,
-  string,
-  minLength,
-  picklist,
-  InferInput,
-  optional
-} from 'valibot'
 import { COLORS, ICONS } from '@/lib/utils/constants'
 import { createTracker } from '@/api'
-import { useMutation } from '@tanstack/react-query'
 import useSkipSlice from '@/lib/store/skippedAuthStore'
 import { trackerToCard } from '@/lib/utils/trackerToCard'
 
-const newCardSchema = object({
-  title: pipe(
-    string('title is required'),
-    minLength(3, 'Needs to be at least 3 characters')
-  ),
-  desc: optional(string('description is required')),
-  color: picklist(COLORS, 'Please select your color.'),
-  icon: picklist(ICONS, 'Please select your icon.')
-})
+type Color = (typeof COLORS)[number]
+type Icon = (typeof ICONS)[number]
 
-type CardData = InferInput<typeof newCardSchema>
+interface CardData {
+  title: string
+  desc: string
+  color: Color
+  icon: Icon
+}
+
+interface NewCardFormData extends Omit<CardData, 'color' | 'icon'> {
+  color: Color | ''
+  icon: Icon | ''
+}
+
+const defaultValues: NewCardFormData = {
+  title: '',
+  desc: '',
+  color: '',
+  icon: ''
+}
 
 const NewCardform = () => {
   const addNewCard = useCardsSlice((state) => state.addNewCard)
   const skipped = useSkipSlice((state) => state.skipped)
-
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors, isSubmitting }
-  } = useForm<CardData>({
-    resolver: valibotResolver(newCardSchema)
-  })
+  const [submitError, setSubmitError] = useState<string>()
 
   const addCardMutate = useMutation({
     mutationFn: (data: CardData) =>
@@ -58,54 +51,122 @@ const NewCardform = () => {
     }
   })
 
-  const onSubmit: SubmitHandler<CardData> = async (data) => {
-    try {
-      if (!skipped) {
-        await addCardMutate.mutateAsync(data)
-      } else {
-        const newCard: Card = {
-          id: crypto.randomUUID(),
-          title: data.title,
-          desc: data.desc,
-          completedDays: new Set<string>(),
-          color: data.color,
-          icon: data.icon
-        }
-        addNewCard(newCard)
+  const form = useForm({
+    defaultValues,
+    validationLogic: revalidateLogic({
+      mode: 'submit',
+      modeAfterSubmission: 'change'
+    }),
+    onSubmit: async ({ value }) => {
+      setSubmitError(undefined)
+      if (value.color === '' || value.icon === '') return
+
+      const data: CardData = {
+        ...value,
+        color: value.color,
+        icon: value.icon
       }
-    } catch (error) {
-      setError('root', {
-        message: error instanceof Error
-          ? error.message
-          : 'Could not create tracker'
-      })
+
+      try {
+        if (!skipped) {
+          await addCardMutate.mutateAsync(data)
+        } else {
+          const newCard: Card = {
+            id: crypto.randomUUID(),
+            title: data.title,
+            desc: data.desc,
+            completedDays: new Set<string>(),
+            color: data.color,
+            icon: data.icon
+          }
+          addNewCard(newCard)
+        }
+      } catch (error) {
+        setSubmitError(
+          error instanceof Error ? error.message : 'Could not create tracker'
+        )
+      }
     }
-  }
+  })
 
   return (
     <form
       className='bg-cardbg rounded-xl p-2'
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        void form.handleSubmit()
+      }}
     >
-      <FormField
-        type='text'
-        error={errors.title?.message}
-        register={register}
+      <form.Field
         name='title'
-        placeholder='title'
-      />
-      <FormField
-        type='text'
-        error={errors.desc?.message}
-        register={register}
-        name='desc'
-        placeholder='description'
-      />
-      <ColorSelector register={register} error={errors.color?.message} />
-      <IconSelector register={register} error={errors.icon?.message} />
-      <Button
-        isSubmitting={isSubmitting}
-        error={errors.root?.message}
+        validators={{
+          onChange: ({ value }) =>
+            value.length < 3 ? 'Needs to be at least 3 characters' : undefined
+        }}
+      >
+        {(field) => (
+          <FormField
+            type='text'
+            error={field.state.meta.errors[0]}
+            name={field.name}
+            value={field.state.value}
+            onChange={field.handleChange}
+            onBlur={field.handleBlur}
+            placeholder='title'
+          />
+        )}
+      </form.Field>
+      <form.Field name='desc'>
+        {(field) => (
+          <FormField
+            type='text'
+            error={field.state.meta.errors[0]}
+            name={field.name}
+            value={field.state.value}
+            onChange={field.handleChange}
+            onBlur={field.handleBlur}
+            placeholder='description'
+          />
+        )}
+      </form.Field>
+      <form.Field
+        name='color'
+        validators={{
+          onChange: ({ value }) =>
+            value === '' ? 'Please select your color.' : undefined
+        }}
+      >
+        {(field) => (
+          <ColorSelector
+            value={field.state.value}
+            onChange={(color) => field.handleChange(color)}
+            onBlur={field.handleBlur}
+            error={field.state.meta.errors[0]}
+          />
+        )}
+      </form.Field>
+      <form.Field
+        name='icon'
+        validators={{
+          onChange: ({ value }) =>
+            value === '' ? 'Please select your icon.' : undefined
+        }}
+      >
+        {(field) => (
+          <IconSelector
+            value={field.state.value}
+            onChange={(icon) => field.handleChange(icon)}
+            onBlur={field.handleBlur}
+            error={field.state.meta.errors[0]}
+          />
+        )}
+      </form.Field>
+      <form.Subscribe
+        selector={(state) => state.isSubmitting}
+        children={(isSubmitting) => (
+          <Button isSubmitting={isSubmitting} error={submitError} />
+        )}
       />
     </form>
   )

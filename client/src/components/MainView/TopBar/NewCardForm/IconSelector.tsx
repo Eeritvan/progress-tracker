@@ -13,27 +13,35 @@ import {
 } from 'lucide-react'
 import { ICONS } from '@/lib/utils/constants'
 
+type Icon = (typeof ICONS)[number]
+
 interface IconSelectorProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  register: any
+  value: Icon | ''
+  onChange: (value: Icon) => void
+  onBlur: () => void
   error?: string
 }
 
 const iconComponents = {
-  'Book': Book,
-  'Code': Code,
-  'TentTree': TentTree,
-  'School': School,
-  'AlarmClock': AlarmClock,
-  'Brush': Brush,
-  'CalendarDays': CalendarDays,
-  'Gamepad2': Gamepad2,
-  'NotebookPen': NotebookPen,
-  'Coffee': Coffee,
-  'Wallet': Wallet
+  Book,
+  Code,
+  TentTree,
+  School,
+  AlarmClock,
+  Brush,
+  CalendarDays,
+  Gamepad2,
+  NotebookPen,
+  Coffee,
+  Wallet
 }
 
-const IconSelector = ({ register, error }: IconSelectorProps) => {
+const IconSelector = ({
+  value,
+  onChange,
+  onBlur,
+  error
+}: IconSelectorProps) => {
   return (
     <>
       <div className='flex'>
@@ -44,9 +52,12 @@ const IconSelector = ({ register, error }: IconSelectorProps) => {
               <input
                 type='radio'
                 id={icon}
+                name='icon'
                 value={icon}
-                data-testid={'icon'}
-                {...register('icon')}
+                checked={value === icon}
+                onChange={() => onChange(icon)}
+                onBlur={onBlur}
+                data-testid='icon'
                 className='appearance-none bg-iconbg aspect-square rounded-lg
                   m-1 h-7 checked:bg-neutral-50'
               />

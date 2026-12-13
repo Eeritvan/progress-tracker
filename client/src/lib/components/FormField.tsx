@@ -2,25 +2,30 @@ interface FormFieldProps {
   type: string
   error?: string
   name: string
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  register: any
+  value: string
+  onChange: (value: string) => void
+  onBlur: () => void
   placeholder: string
-  setValueAs?: (value: string) => number | undefined
 }
 
 const FormField = ({
   type,
   error,
-  register,
   name,
-  placeholder,
-  setValueAs
+  value,
+  onChange,
+  onBlur,
+  placeholder
 }: FormFieldProps) => {
   return (
     <>
       <div className='flex relative my-4'>
         <input
-          {...register(name, { setValueAs })}
+          id={name}
+          name={name}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
           type={type}
           placeholder={placeholder}
           className={`w-[400px] h-12 rounded-xl p-4 border-2 ${

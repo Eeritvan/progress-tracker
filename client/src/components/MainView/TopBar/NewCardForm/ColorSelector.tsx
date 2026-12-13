@@ -1,12 +1,20 @@
 import { COLORS } from '@/lib/utils/constants'
 
+type Color = (typeof COLORS)[number]
+
 interface ColorSelectorProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  register: any
+  value: Color | ''
+  onChange: (value: Color) => void
+  onBlur: () => void
   error?: string
 }
 
-const ColorSelector = ({ register, error }: ColorSelectorProps) => {
+const ColorSelector = ({
+  value,
+  onChange,
+  onBlur,
+  error
+}: ColorSelectorProps) => {
   return (
     <>
       <div className='flex'>
@@ -15,8 +23,12 @@ const ColorSelector = ({ register, error }: ColorSelectorProps) => {
             <input
               type='radio'
               id={color}
+              name='color'
               value={color}
-              data-testid={'color'}
+              checked={value === color}
+              onChange={() => onChange(color)}
+              onBlur={onBlur}
+              data-testid='color'
               className='appearance-none aspect-square rounded-lg m-1 h-7
                 relative checked:before:absolute checked:before:w-3
                 checked:before:h-3 checked:before:bg-black
@@ -24,7 +36,6 @@ const ColorSelector = ({ register, error }: ColorSelectorProps) => {
                 checked:before:left-1/2 checked:before:-translate-x-1/2
                 checked:before:-translate-y-1/2'
               style={{ background: color }}
-              {...register('color')}
             />
           </div>
         ))}

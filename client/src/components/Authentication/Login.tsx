@@ -1,34 +1,20 @@
-import { SubmitHandler, useForm } from 'react-hook-form'
-import { valibotResolver } from '@hookform/resolvers/valibot'
+import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { login } from '@/api'
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage'
 import FormField from '@/lib/components/FormField'
 import Button from '@/lib/components/Button'
-import { object, pipe, string, minLength, InferInput } from 'valibot'
 
-const loginSchema = object({
-  username: pipe(
-    string('username is required'),
-    minLength(3, 'Needs to be at least 3 characters')
-  ),
-  password: string('password is required')
-})
-
-type FormData = InferInput<typeof loginSchema>
+interface FormData {
+  username: string
+  password: string
+}
 
 const Login = () => {
   const queryClient = useQueryClient()
   const { setItem } = useLocalStorage('user-info')
-
-  const {
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors, isSubmitting }
-  } = useForm<FormData>({
-    resolver: valibotResolver(loginSchema)
-  })
+  const [submitError, setSubmitError] = useState<string>()
 
   const loginMutate = useMutation({
     mutationFn: (data: FormData) => login(data.username, data.password),
@@ -38,33 +24,77 @@ const Login = () => {
     }
   })
 
-  const onSubmit: SubmitHandler<FormData> = async (data) => {
-    try {
-      await loginMutate.mutateAsync(data)
-    } catch (error) {
-      setError('root', {
-        message: error instanceof Error ? error.message : 'Login failed'
-      })
+  const form = useForm({
+    defaultValues: {
+      username: '',
+      password: ''
+    } satisfies FormData,
+    validationLogic: revalidateLogic({
+      mode: 'submit',
+      modeAfterSubmission: 'change'
+    }),
+    onSubmit: async ({ value }) => {
+      setSubmitError(undefined)
+      try {
+        await loginMutate.mutateAsync(value)
+      } catch (error) {
+        setSubmitError(error instanceof Error ? error.message : 'Login failed')
+      }
     }
-  }
+  })
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <FormField
-        type='text'
-        error={errors.username?.message}
-        register={register}
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        void form.handleSubmit()
+      }}
+    >
+      <form.Field
         name='username'
-        placeholder='username'
-      />
-      <FormField
-        type='password'
-        error={errors.password?.message}
-        register={register}
+        validators={{
+          onChange: ({ value }) =>
+            value.length < 3 ? 'Needs to be at least 3 characters' : undefined
+        }}
+      >
+        {(field) => (
+          <FormField
+            type='text'
+            error={field.state.meta.errors[0]}
+            name={field.name}
+            value={field.state.value}
+            onChange={field.handleChange}
+            onBlur={field.handleBlur}
+            placeholder='username'
+          />
+        )}
+      </form.Field>
+      <form.Field
         name='password'
-        placeholder='password'
+        validators={{
+          onChange: ({ value }) =>
+            value.length === 0 ? 'password is required' : undefined
+        }}
+      >
+        {(field) => (
+          <FormField
+            type='password'
+            error={field.state.meta.errors[0]}
+            name={field.name}
+            value={field.state.value}
+            onChange={field.handleChange}
+            onBlur={field.handleBlur}
+            placeholder='password'
+          />
+        )}
+      </form.Field>
+      <form.Subscribe
+        selector={(state) => state.isSubmitting}
+        children={(isSubmitting) => (
+          <Button isSubmitting={isSubmitting} error={submitError} />
+        )}
       />
-      <Button isSubmitting={isSubmitting} error={errors.root?.message} />
     </form>
   )
 }
