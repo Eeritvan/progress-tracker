@@ -27,9 +27,9 @@ const iconComponents = {
   'Wallet': Wallet
 }
 
-type CardInfoProps = Omit<Card, 'id' | 'completedDays' | 'color'>
+type Props = Omit<Card, 'id' | 'completedDays' | 'color'>
 
-const CardInfo = ({ icon, title, desc }: CardInfoProps) => {
+const CardInfo = ({ icon, title, desc }: Props) => {
   const IconComponent = iconComponents[icon]
 
   return (

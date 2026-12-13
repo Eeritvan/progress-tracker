@@ -1,4 +1,4 @@
-interface FormFieldProps {
+interface Props {
   type: string
   error?: string
   name: string
@@ -16,7 +16,7 @@ const FormField = ({
   onChange,
   onBlur,
   placeholder
-}: FormFieldProps) => {
+}: Props) => {
   return (
     <>
       <div className='flex relative my-4'>
@@ -28,7 +28,7 @@ const FormField = ({
           onBlur={onBlur}
           type={type}
           placeholder={placeholder}
-          className={`w-[400px] h-12 rounded-xl p-4 border-2 ${
+          className={`w-100 h-12 rounded-xl p-4 border-2 ${
             error ? 'border-red-500' : 'border-neutral-200'
           }`}
         />

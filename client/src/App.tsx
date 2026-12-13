@@ -1,8 +1,8 @@
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage'
 import { useQuery } from '@tanstack/react-query'
 import { Redirect, Route, Switch } from 'wouter'
-import Authentication from './components/Authentication'
-import MainView from './components/MainView'
+import Authentication from './modules/Authentication'
+import MainView from './modules/MainView'
 import useSkipSlice from '@/lib/store/skippedAuthStore'
 
 const App = () => {
@@ -11,6 +11,7 @@ const App = () => {
   const selectedTheme = getTheme()
   const skipped = useSkipSlice((state) => state.skipped)
 
+  // TODO: redesign this
   useQuery({
     queryKey: ['theme', selectedTheme],
     queryFn: () => {

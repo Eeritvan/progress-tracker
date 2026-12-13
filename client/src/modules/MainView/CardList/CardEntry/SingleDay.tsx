@@ -15,8 +15,8 @@ const SingleDay = ({
       >
         <span className='select-none'>{ date }</span>
         <div className='absolute -right-1 top-1/2 -translate-y-1/2 w-0 h-0
-          border-t-[4px] border-t-transparent border-l-[4px] border-l-iconbg/60
-          border-b-[4px] border-b-transparent'
+          border-t-4 border-t-transparent border-l-4 border-l-iconbg/60
+          border-b-4 border-b-transparent'
         />
       </div>
     </div>

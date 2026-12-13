@@ -1,7 +1,7 @@
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { register as registerUser } from '@/api'
+import { login } from './api'
 import { useLocalStorage } from '@/lib/hooks/useLocalStorage'
 import FormField from '@/lib/components/FormField'
 import Button from '@/lib/components/Button'
@@ -9,20 +9,15 @@ import Button from '@/lib/components/Button'
 interface FormData {
   username: string
   password: string
-  passwordConfirm: string
 }
 
-const Register = () => {
+const Login = () => {
   const queryClient = useQueryClient()
   const { setItem } = useLocalStorage('user-info')
   const [submitError, setSubmitError] = useState<string>()
 
-  const registerMutate = useMutation({
-    mutationFn: (data: FormData) => registerUser(
-      data.username,
-      data.password,
-      data.passwordConfirm
-    ),
+  const loginMutate = useMutation({
+    mutationFn: (data: FormData) => login(data.username, data.password),
     onSuccess: (user) => {
       setItem(user)
       queryClient.invalidateQueries({ queryKey: ['token'] })
@@ -32,8 +27,7 @@ const Register = () => {
   const form = useForm({
     defaultValues: {
       username: '',
-      password: '',
-      passwordConfirm: ''
+      password: ''
     } satisfies FormData,
     validationLogic: revalidateLogic({
       mode: 'submit',
@@ -42,11 +36,9 @@ const Register = () => {
     onSubmit: async ({ value }) => {
       setSubmitError(undefined)
       try {
-        await registerMutate.mutateAsync(value)
+        await loginMutate.mutateAsync(value)
       } catch (error) {
-        setSubmitError(
-          error instanceof Error ? error.message : 'Registration failed'
-        )
+        setSubmitError(error instanceof Error ? error.message : 'Login failed')
       }
     }
   })
@@ -81,13 +73,8 @@ const Register = () => {
       <form.Field
         name='password'
         validators={{
-          onChange: ({ value }) => {
-            if (value.length === 0) return 'password cant be empty'
-            if (value.length < 8) {
-              return 'the password must be at least 8 characters long'
-            }
-            return undefined
-          }
+          onChange: ({ value }) =>
+            value.length === 0 ? 'password is required' : undefined
         }}
       >
         {(field) => (
@@ -102,28 +89,6 @@ const Register = () => {
           />
         )}
       </form.Field>
-      <form.Field
-        name='passwordConfirm'
-        validators={{
-          onChangeListenTo: ['password'],
-          onChange: ({ value, fieldApi }) =>
-            value === fieldApi.form.getFieldValue('password')
-              ? undefined
-              : 'The two passwords do not match.'
-        }}
-      >
-        {(field) => (
-          <FormField
-            type='password'
-            error={field.state.meta.errors[0]}
-            name={field.name}
-            value={field.state.value}
-            onChange={field.handleChange}
-            onBlur={field.handleBlur}
-            placeholder='confirm password'
-          />
-        )}
-      </form.Field>
       <form.Subscribe
         selector={(state) => state.isSubmitting}
         children={(isSubmitting) => (
@@ -134,4 +99,4 @@ const Register = () => {
   )
 }
 
-export default Register
+export default Login

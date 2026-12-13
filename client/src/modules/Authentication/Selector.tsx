@@ -31,7 +31,7 @@ const Selector = ({ children }: SelectorProps) => {
   })
 
   return (
-    <div className='flex flex-col w-[400px]'>
+    <div className='flex flex-col w-100'>
       <div className='relative rounded-xl grid bg-sliderbg h-12 p-1'>
         {activeIndex !== -1 &&
         <div

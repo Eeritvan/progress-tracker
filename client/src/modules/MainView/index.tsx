@@ -23,7 +23,7 @@ const MainView = () => {
   }, [cards, setCards])
 
   return (
-    <div className='container w-[600px]'>
+    <div className='container w-150'>
       <TopBar />
       <CardList />
     </div>

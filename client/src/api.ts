@@ -16,7 +16,7 @@ interface ApiError {
   message?: string
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export const request = async (path: string, init: RequestInit = {}) => {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     credentials: 'include',
@@ -28,7 +28,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   const contentType = response.headers.get('content-type') || ''
   const body = contentType.includes('application/json')
-    ? await response.json() as T | ApiError | null
+    ? await response.json()
     : null
 
   if (!response.ok) {
@@ -36,49 +36,30 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new Error(message || `Request failed with status ${response.status}`)
   }
 
-  return body as T
+  return body
 }
 
-export const login = (username: string, password: string) =>
-  request<User>('/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ name: username, password })
-  })
+export const logout = () => request('/auth/logout', { method: 'POST' })
 
-export const register = (
-  username: string,
-  password: string,
-  passwordConfirmation: string
-) => request<User>('/auth/signup', {
-  method: 'POST',
-  body: JSON.stringify({
-    name: username,
-    password,
-    passwordConfirmation
-  })
-})
-
-export const logout = () => request<null>('/auth/logout', { method: 'POST' })
-
-export const getTrackers = () => request<Tracker[]>('/trackers')
+export const getTrackers = () => request('/trackers')
 
 export const createTracker = (title: string, description: string) =>
-  request<Tracker>('/trackers/new', {
+  request('/trackers/new', {
     method: 'POST',
     body: JSON.stringify({ title, description })
   })
 
 export const deleteTracker = (id: string) =>
-  request<null>(`/trackers/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  request(`/trackers/${encodeURIComponent(id)}`, { method: 'DELETE' })
 
 export const addTrackerCompletion = (id: string) =>
-  request<null>(`/trackers/${encodeURIComponent(id)}/complete`, {
+  request(`/trackers/${encodeURIComponent(id)}/complete`, {
     method: 'POST',
     body: JSON.stringify({})
   })
 
 export const removeTrackerCompletion = (id: string) =>
-  request<null>(`/trackers/${encodeURIComponent(id)}/completion`, {
+  request(`/trackers/${encodeURIComponent(id)}/completion`, {
     method: 'DELETE',
     body: JSON.stringify({})
   })
