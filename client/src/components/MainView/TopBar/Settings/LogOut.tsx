@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { logout } from '@/api'
-import { useLocalStorage } from '@/hooks/useLocalStorage'
-import useCardListSlice from '@/store/cardListStore'
-import useSkipSlice from '@/store/skippedAuthStore'
+import { useLocalStorage } from '@/lib/hooks/useLocalStorage'
+import useCardListSlice from '@/lib/store/cardListStore'
+import useSkipSlice from '@/lib/store/skippedAuthStore'
 
 const LogOut = () => {
   const queryClient = useQueryClient()

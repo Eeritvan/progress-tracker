@@ -1,10 +1,10 @@
-import Button from '@/components/shared/Button'
-import FormField from '@/components/shared/FormField'
+import Button from '@/lib/components/Button'
+import FormField from '@/lib/components/FormField'
 import ColorSelector from './ColorSelector'
 import IconSelector from './IconSelector'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import useCardsSlice, { Card } from '@/store/cardListStore'
+import useCardsSlice, { Card } from '@/lib/store/cardListStore'
 import {
   object,
   pipe,
@@ -14,11 +14,11 @@ import {
   InferInput,
   optional
 } from 'valibot'
-import { COLORS, ICONS } from '@/utils/constants'
+import { COLORS, ICONS } from '@/lib/utils/constants'
 import { createTracker } from '@/api'
 import { useMutation } from '@tanstack/react-query'
-import useSkipSlice from '@/store/skippedAuthStore'
-import { trackerToCard } from '@/utils/trackerToCard'
+import useSkipSlice from '@/lib/store/skippedAuthStore'
+import { trackerToCard } from '@/lib/utils/trackerToCard'
 
 const newCardSchema = object({
   title: pipe(

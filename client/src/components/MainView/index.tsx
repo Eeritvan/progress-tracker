@@ -3,9 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import CardList from './CardList'
 import TopBar from './TopBar'
 import { getTrackers } from '@/api'
-import useCardListSlice from '@/store/cardListStore'
-import useSkipSlice from '@/store/skippedAuthStore'
-import { trackerToCard } from '@/utils/trackerToCard'
+import useCardListSlice from '@/lib/store/cardListStore'
+import useSkipSlice from '@/lib/store/skippedAuthStore'
+import { trackerToCard } from '@/lib/utils/trackerToCard'
 
 const MainView = () => {
   const setCards = useCardListSlice((state) => state.setCardsOrder)

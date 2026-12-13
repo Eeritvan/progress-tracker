@@ -1,4 +1,4 @@
-import useCardListSlice from '@/store/cardListStore'
+import useCardListSlice from '@/lib/store/cardListStore'
 
 const Reset = () => {
   const resetCards = useCardListSlice((state) => state.resetCards)

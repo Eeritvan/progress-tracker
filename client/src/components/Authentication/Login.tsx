@@ -2,9 +2,9 @@ import { SubmitHandler, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { login } from '@/api'
-import { useLocalStorage } from '@/hooks/useLocalStorage'
-import FormField from '../../shared/FormField'
-import Button from '../../shared/Button'
+import { useLocalStorage } from '@/lib/hooks/useLocalStorage'
+import FormField from '@/lib/components/FormField'
+import Button from '@/lib/components/Button'
 import { object, pipe, string, minLength, InferInput } from 'valibot'
 
 const loginSchema = object({

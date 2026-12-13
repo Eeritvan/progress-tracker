@@ -11,7 +11,7 @@ import {
   Coffee,
   Wallet
 } from 'lucide-react'
-import { Card } from '@/store/cardListStore'
+import { Card } from '@/lib/store/cardListStore'
 
 const iconComponents = {
   'Book': Book,

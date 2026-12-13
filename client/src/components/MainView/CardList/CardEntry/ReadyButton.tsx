@@ -1,9 +1,9 @@
 import { Check } from 'lucide-react'
-import useCardListSlice from '@/store/cardListStore'
-import { COLORS } from '@/utils/constants'
+import useCardListSlice from '@/lib/store/cardListStore'
+import { COLORS } from '@/lib/utils/constants'
 import { addTrackerCompletion, removeTrackerCompletion } from '@/api'
 import { useMutation } from '@tanstack/react-query'
-import useSkipSlice from '@/store/skippedAuthStore'
+import useSkipSlice from '@/lib/store/skippedAuthStore'
 
 const ReadyButton = ({ id, completed, color }:
   { id: string, completed: boolean, color: (typeof COLORS)[number] }

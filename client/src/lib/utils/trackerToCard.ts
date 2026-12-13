@@ -1,6 +1,6 @@
 import type { Tracker } from '@/api'
-import type { Card } from '@/store/cardListStore'
-import { COLORS, ICONS } from '@/utils/constants'
+import type { Card } from '@/lib/store/cardListStore'
+import { COLORS, ICONS } from '@/lib/utils/constants'
 
 export const trackerToCard = (tracker: Tracker): Card => {
   const colorIndex = Array.from(tracker.id).reduce(

@@ -1,9 +1,9 @@
-import { useLocalStorage } from './hooks/useLocalStorage'
+import { useLocalStorage } from '@/lib/hooks/useLocalStorage'
 import { useQuery } from '@tanstack/react-query'
 import { Redirect, Route, Switch } from 'wouter'
 import Authentication from './components/Authentication'
 import MainView from './components/MainView'
-import useSkipSlice from './store/skippedAuthStore'
+import useSkipSlice from '@/lib/store/skippedAuthStore'
 
 const App = () => {
   const { setItem: setTheme, getItem: getTheme } = useLocalStorage('theme')

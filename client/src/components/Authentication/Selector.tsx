@@ -1,5 +1,5 @@
 import { ReactNode, Children, cloneElement, isValidElement } from 'react'
-import { useBasePath } from '@/hooks/useBasePath'
+import { useBasePath } from '@/lib/hooks/useBasePath'
 
 interface SelectorProps {
   children: ReactNode

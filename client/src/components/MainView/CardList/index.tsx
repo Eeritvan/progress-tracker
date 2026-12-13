@@ -1,5 +1,5 @@
 import CardEntry from './CardEntry'
-import useCardListSlice, { Card } from '@/store/cardListStore'
+import useCardListSlice, { Card } from '@/lib/store/cardListStore'
 import {
   closestCorners,
   DndContext,

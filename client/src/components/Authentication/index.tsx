@@ -2,7 +2,7 @@ import { Link, Route, Switch } from 'wouter'
 import Selector from './Selector'
 import Login from './Login'
 import Register from './Register'
-import useSkipSlice from '@/store/skippedAuthStore'
+import useSkipSlice from '@/lib/store/skippedAuthStore'
 
 const Authentication = () => {
   const setSkip = useSkipSlice((state) => state.setSkip)

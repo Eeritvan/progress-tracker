@@ -1,5 +1,5 @@
 import { ControlledMenu, MenuItem } from '@szhsin/react-menu'
-import useCardListSlice from '@/store/cardListStore'
+import useCardListSlice from '@/lib/store/cardListStore'
 import { Trash2 } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 import { deleteTracker } from '@/api'
@@ -11,9 +11,12 @@ interface ControlMenuProps {
   anchorPoint: { x: number; y: number }
 }
 
-const ControlMenu = (
-  { id, isOpen, setOpen, anchorPoint }: ControlMenuProps
-) => {
+const ControlMenu = ({
+  id,
+  isOpen,
+  setOpen,
+  anchorPoint
+}: ControlMenuProps) => {
   const deleteCard = useCardListSlice((state) => state.deleteCard)
 
   const deleteMutate = useMutation({
