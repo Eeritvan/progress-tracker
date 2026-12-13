@@ -1,5 +1,5 @@
 import type { Tracker } from '@/api'
-import type { Card } from '@/lib/store/cardListStore'
+import type { Card } from '@/lib/types/card'
 import { COLORS, ICONS } from '@/lib/utils/constants'
 
 export const trackerToCard = (tracker: Tracker): Card => {

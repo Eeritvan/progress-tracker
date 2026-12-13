@@ -2,7 +2,7 @@ import { COLORS } from '@/lib/utils/constants'
 
 type Color = (typeof COLORS)[number]
 
-interface ColorSelectorProps {
+interface Props {
   value: Color | ''
   onChange: (value: Color) => void
   onBlur: () => void
@@ -14,7 +14,7 @@ const ColorSelector = ({
   onChange,
   onBlur,
   error
-}: ColorSelectorProps) => {
+}: Props) => {
   return (
     <>
       <div className='flex'>

@@ -1,5 +1,5 @@
 import CardEntry from './CardEntry'
-import useCardListSlice, { Card } from '@/lib/store/cardListStore'
+import type { Card } from '@/lib/types/card'
 import {
   closestCorners,
   DndContext,
@@ -19,10 +19,18 @@ import {
   verticalListSortingStrategy,
   sortableKeyboardCoordinates
 } from '@dnd-kit/sortable'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCardsQuery } from '@/lib/hooks/useCardsQuery'
 
 const CardList = () => {
-  const cards = useCardListSlice((state) => state.cards)
-  const setCardsOrder = useCardListSlice((state) => state.setCardsOrder)
+  const { queryKey, query } = useCardsQuery()
+  const {
+    data: cards = [],
+    error,
+    isError,
+    isPending
+  } = query
+  const queryClient = useQueryClient()
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -34,14 +42,24 @@ const CardList = () => {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
 
+  if (isPending) return <div role='status'>Loading trackers…</div>
+  if (isError) return <div role='alert'>{error.message}</div>
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
 
     if (over && active.id !== over.id) {
-      const oldIndex = cards.findIndex((card: Card) => card.id === active.id)
-      const newIndex = cards.findIndex((card: Card) => card.id === over.id)
-      // TODO: persist tracker order when the REST API supports reordering.
-      setCardsOrder(arrayMove(cards, oldIndex, newIndex))
+      queryClient.setQueryData<Card[]>(queryKey, (currentCards) => {
+        const current = currentCards ?? cards
+        const currentOldIndex = current.findIndex(
+          (card) => card.id === active.id
+        )
+        const currentNewIndex = current.findIndex(
+          (card) => card.id === over.id
+        )
+        if (currentOldIndex === -1 || currentNewIndex === -1) return current
+        return arrayMove(current, currentOldIndex, currentNewIndex)
+      })
     }
   }
 
@@ -57,7 +75,7 @@ const CardList = () => {
           items={cards}
           strategy={verticalListSortingStrategy}
         >
-          {cards.map((card: Card) => (
+          {cards.map((card) => (
             <CardEntry {...card} key={card.id} />
           ))}
         </SortableContext>

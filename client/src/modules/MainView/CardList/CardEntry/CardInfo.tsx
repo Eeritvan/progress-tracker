@@ -1,36 +1,10 @@
-import {
-  Book,
-  Code,
-  TentTree,
-  School,
-  AlarmClock,
-  Brush,
-  CalendarDays,
-  Gamepad2,
-  NotebookPen,
-  Coffee,
-  Wallet
-} from 'lucide-react'
-import { Card } from '@/lib/store/cardListStore'
-
-const iconComponents = {
-  'Book': Book,
-  'Code': Code,
-  'TentTree': TentTree,
-  'School': School,
-  'AlarmClock': AlarmClock,
-  'Brush': Brush,
-  'CalendarDays': CalendarDays,
-  'Gamepad2': Gamepad2,
-  'NotebookPen': NotebookPen,
-  'Coffee': Coffee,
-  'Wallet': Wallet
-}
+import { ICON_COMPONENTS } from '@/lib/utils/iconComponents'
+import type { Card } from '@/lib/types/card'
 
 type Props = Omit<Card, 'id' | 'completedDays' | 'color'>
 
 const CardInfo = ({ icon, title, desc }: Props) => {
-  const IconComponent = iconComponents[icon]
+  const IconComponent = ICON_COMPONENTS[icon]
 
   return (
     <div className='flex gap-x-2 flex-1 min-w-0'>

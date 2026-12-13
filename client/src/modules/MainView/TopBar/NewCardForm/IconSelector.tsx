@@ -1,39 +1,13 @@
-import {
-  Book,
-  Code,
-  TentTree,
-  School,
-  AlarmClock,
-  Brush,
-  CalendarDays,
-  Gamepad2,
-  NotebookPen,
-  Coffee,
-  Wallet
-} from 'lucide-react'
 import { ICONS } from '@/lib/utils/constants'
+import { ICON_COMPONENTS } from '@/lib/utils/iconComponents'
 
 type Icon = (typeof ICONS)[number]
 
-interface IconSelectorProps {
+interface Props {
   value: Icon | ''
   onChange: (value: Icon) => void
   onBlur: () => void
   error?: string
-}
-
-const iconComponents = {
-  Book,
-  Code,
-  TentTree,
-  School,
-  AlarmClock,
-  Brush,
-  CalendarDays,
-  Gamepad2,
-  NotebookPen,
-  Coffee,
-  Wallet
 }
 
 const IconSelector = ({
@@ -41,12 +15,12 @@ const IconSelector = ({
   onChange,
   onBlur,
   error
-}: IconSelectorProps) => {
+}: Props) => {
   return (
     <>
       <div className='flex'>
         {ICONS.map(icon => {
-          const IconComponent = iconComponents[icon]
+          const IconComponent = ICON_COMPONENTS[icon]
           return (
             <div key={icon}>
               <input

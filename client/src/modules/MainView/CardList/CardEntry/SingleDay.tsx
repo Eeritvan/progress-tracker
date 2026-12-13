@@ -1,6 +1,10 @@
-const SingleDay = ({
-  date, completed, color
-}: { date: string; completed: boolean; color: string }) => {
+interface Props {
+  date: string;
+  completed: boolean;
+  color: string;
+}
+
+const SingleDay = ({ date, completed, color }: Props) => {
   return (
     <div className="group relative">
       <div

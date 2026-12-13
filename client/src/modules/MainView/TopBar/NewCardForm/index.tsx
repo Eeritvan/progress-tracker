@@ -1,14 +1,14 @@
 import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import Button from '@/lib/components/Button'
 import FormField from '@/lib/components/FormField'
 import ColorSelector from './ColorSelector'
 import IconSelector from './IconSelector'
-import useCardsSlice, { Card } from '@/lib/store/cardListStore'
+import type { Card } from '@/lib/types/card'
+import { useCardQueryScope } from '@/lib/hooks/useCardsQuery'
 import { COLORS, ICONS } from '@/lib/utils/constants'
 import { createTracker } from '@/api'
-import useSkipSlice from '@/lib/store/skippedAuthStore'
 import { trackerToCard } from '@/lib/utils/trackerToCard'
 
 type Color = (typeof COLORS)[number]
@@ -34,20 +34,24 @@ const defaultValues: NewCardFormData = {
 }
 
 const NewCardform = () => {
-  const addNewCard = useCardsSlice((state) => state.addNewCard)
-  const skipped = useSkipSlice((state) => state.skipped)
+  const queryClient = useQueryClient()
+  const { isGuest, queryKey } = useCardQueryScope()
   const [submitError, setSubmitError] = useState<string>()
 
   const addCardMutate = useMutation({
     mutationFn: (data: CardData) =>
       createTracker(data.title, data.desc || ''),
-    onSuccess: (tracker, data) => {
-      // TODO: persist selected color and icon when the REST API supports them.
-      addNewCard({
+    onSuccess: async (tracker, data) => {
+      await queryClient.cancelQueries({ queryKey })
+      const card = {
         ...trackerToCard(tracker),
         color: data.color,
         icon: data.icon
-      })
+      }
+      queryClient.setQueryData<Card[]>(queryKey, (cards) => [
+        card,
+        ...(cards ?? [])
+      ])
     }
   })
 
@@ -68,7 +72,7 @@ const NewCardform = () => {
       }
 
       try {
-        if (!skipped) {
+        if (!isGuest) {
           await addCardMutate.mutateAsync(data)
         } else {
           const newCard: Card = {
@@ -79,7 +83,10 @@ const NewCardform = () => {
             color: data.color,
             icon: data.icon
           }
-          addNewCard(newCard)
+          queryClient.setQueryData<Card[]>(queryKey, (cards) => [
+            newCard,
+            ...(cards ?? [])
+          ])
         }
       } catch (error) {
         setSubmitError(

@@ -1,24 +1,44 @@
 import { Check } from 'lucide-react'
-import useCardListSlice from '@/lib/store/cardListStore'
 import { COLORS } from '@/lib/utils/constants'
 import { addTrackerCompletion, removeTrackerCompletion } from '@/api'
-import { useMutation } from '@tanstack/react-query'
-import useSkipSlice from '@/lib/store/skippedAuthStore'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { Card } from '@/lib/types/card'
+import { useCardQueryScope } from '@/lib/hooks/useCardsQuery'
 
-const ReadyButton = ({ id, completed, color }:
-  { id: string, completed: boolean, color: (typeof COLORS)[number] }
-) => {
-  const toggleDay = useCardListSlice((state) => state.toggleDay)
-  const skipped = useSkipSlice((state) => state.skipped)
+interface Props {
+  id: string;
+  completed: boolean;
+  color: (typeof COLORS)[number];
+}
+
+const ReadyButton = ({ id, completed, color }: Props) => {
+  const queryClient = useQueryClient()
+  const { isGuest, queryKey } = useCardQueryScope()
 
   const completeDayMutate = useMutation({
     mutationFn: async () => {
-      if (skipped) return
+      if (isGuest) return
       return completed
         ? removeTrackerCompletion(id)
         : addTrackerCompletion(id)
     },
-    onSuccess: () => toggleDay(id)
+    onSuccess: () => {
+      const today = new Date().toLocaleDateString('en-CA')
+      queryClient.setQueryData<Card[]>(queryKey, (cards) =>
+        cards?.map((card) => {
+          if (card.id !== id) return card
+
+          const completedDays = new Set(card.completedDays)
+          if (completedDays.has(today)) {
+            completedDays.delete(today)
+          } else {
+            completedDays.add(today)
+          }
+
+          return { ...card, completedDays }
+        })
+      )
+    }
   })
 
   return (

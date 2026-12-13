@@ -1,7 +1,7 @@
 import ReadyButton from './ReadyButton'
 import CardInfo from './CardInfo'
 import SingleDay from './SingleDay'
-import { Card } from '@/lib/store/cardListStore'
+import type { Card } from '@/lib/types/card'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { generateDates } from '@/lib/utils/generateDays'

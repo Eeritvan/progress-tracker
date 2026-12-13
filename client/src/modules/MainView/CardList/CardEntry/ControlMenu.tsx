@@ -1,10 +1,11 @@
 import { ControlledMenu, MenuItem } from '@szhsin/react-menu'
-import useCardListSlice from '@/lib/store/cardListStore'
 import { Trash2 } from 'lucide-react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deleteTracker } from '@/api'
+import type { Card } from '@/lib/types/card'
+import { useCardQueryScope } from '@/lib/hooks/useCardsQuery'
 
-interface ControlMenuProps {
+interface Props {
   id: string
   isOpen: boolean
   setOpen: (open: boolean) => void
@@ -16,12 +17,18 @@ const ControlMenu = ({
   isOpen,
   setOpen,
   anchorPoint
-}: ControlMenuProps) => {
-  const deleteCard = useCardListSlice((state) => state.deleteCard)
+}: Props) => {
+  const queryClient = useQueryClient()
+  const { isGuest, queryKey } = useCardQueryScope()
 
   const deleteMutate = useMutation({
-    mutationFn: (trackerId: string) => deleteTracker(trackerId),
-    onSuccess: () => deleteCard(id)
+    mutationFn: (trackerId: string) =>
+      isGuest ? Promise.resolve() : deleteTracker(trackerId),
+    onSuccess: () => {
+      queryClient.setQueryData<Card[]>(queryKey, (cards) =>
+        cards?.filter((card) => card.id !== id)
+      )
+    }
   })
 
   const handleDelete = () => {

@@ -1,13 +1,16 @@
-import useCardListSlice from '@/lib/store/cardListStore'
+import { useQueryClient } from '@tanstack/react-query'
+import type { Card } from '@/lib/types/card'
+import { useCardQueryScope } from '@/lib/hooks/useCardsQuery'
 
 const Reset = () => {
-  const resetCards = useCardListSlice((state) => state.resetCards)
+  const queryClient = useQueryClient()
+  const { queryKey } = useCardQueryScope()
 
   const handleClick = () => {
     const answer = confirm('Are you sure?')
     if (answer) {
       // TODO: add a REST reset endpoint. This only clears the in-memory list.
-      resetCards()
+      queryClient.setQueryData<Card[]>(queryKey, [])
     }
   }
 
