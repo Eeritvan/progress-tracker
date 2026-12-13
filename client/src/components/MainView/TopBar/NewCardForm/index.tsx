@@ -1,6 +1,7 @@
 import Button from '@/components/shared/Button'
 import FormField from '@/components/shared/FormField'
 import ColorSelector from './ColorSelector'
+import IconSelector from './IconSelector'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import useCardsSlice, { Card } from '@/store/cardListStore'
@@ -13,26 +14,20 @@ import {
   InferInput,
   optional
 } from 'valibot'
-import IconSelector from './IconSelector'
-import { COLORS, ICONS } from '../../../../utils/constants'
-import { createCardMutation } from '@/graphql/mutations'
+import { COLORS, ICONS } from '@/utils/constants'
+import { createTracker } from '@/api'
 import { useMutation } from '@tanstack/react-query'
 import useSkipSlice from '@/store/skippedAuthStore'
+import { trackerToCard } from '@/utils/trackerToCard'
 
 const newCardSchema = object({
   title: pipe(
     string('title is required'),
     minLength(3, 'Needs to be at least 3 characters')
   ),
-  desc: optional(pipe(
-    string('description is required')
-  )),
-  color: pipe(
-    picklist(COLORS, 'Please select your color.')
-  ),
-  icon: pipe(
-    picklist(ICONS, 'Please select your icon.')
-  )
+  desc: optional(string('description is required')),
+  color: picklist(COLORS, 'Please select your color.'),
+  icon: picklist(ICONS, 'Please select your icon.')
 })
 
 type CardData = InferInput<typeof newCardSchema>
@@ -51,28 +46,15 @@ const NewCardform = () => {
   })
 
   const addCardMutate = useMutation({
-    mutationFn: async (data: CardData) => {
-      const result = await createCardMutation
-        .send({
-          title: data.title,
-          desc: data.desc || '',
-          color: data.color,
-          icon: data.icon
-        })
-      if (result.errors) throw result.errors[0].message
-      return result.data?.createCard
-    },
-    onError: (e) => { throw e },
-    onSuccess: (data) => {
-      const newCard: Card = {
-        id: data.id,
-        title: data.title,
-        desc: data.desc,
-        completedDays: new Set<string>(data.completedDays),
+    mutationFn: (data: CardData) =>
+      createTracker(data.title, data.desc || ''),
+    onSuccess: (tracker, data) => {
+      // TODO: persist selected color and icon when the REST API supports them.
+      addNewCard({
+        ...trackerToCard(tracker),
         color: data.color,
         icon: data.icon
-      }
-      addNewCard(newCard)
+      })
     }
   })
 
@@ -82,17 +64,21 @@ const NewCardform = () => {
         await addCardMutate.mutateAsync(data)
       } else {
         const newCard: Card = {
-          id: Math.floor(Math.random() * 100000),
+          id: crypto.randomUUID(),
           title: data.title,
           desc: data.desc,
-          completedDays: new Set<string>([]),
+          completedDays: new Set<string>(),
           color: data.color,
           icon: data.icon
         }
         addNewCard(newCard)
       }
     } catch (error) {
-      setError('root', { message: error as string })
+      setError('root', {
+        message: error instanceof Error
+          ? error.message
+          : 'Could not create tracker'
+      })
     }
   }
 
@@ -102,27 +88,21 @@ const NewCardform = () => {
       onSubmit={handleSubmit(onSubmit)}
     >
       <FormField
-        type = 'text'
-        error = {errors.title?.message}
-        register = {register}
-        name = 'title'
-        placeholder = 'title'
+        type='text'
+        error={errors.title?.message}
+        register={register}
+        name='title'
+        placeholder='title'
       />
       <FormField
-        type = 'text'
-        error = {errors.desc?.message}
-        register = {register}
-        name = 'desc'
-        placeholder = 'description'
-      />
-      <ColorSelector
+        type='text'
+        error={errors.desc?.message}
         register={register}
-        error={errors.color?.message}
+        name='desc'
+        placeholder='description'
       />
-      <IconSelector
-        register={register}
-        error={errors.icon?.message}
-      />
+      <ColorSelector register={register} error={errors.color?.message} />
+      <IconSelector register={register} error={errors.icon?.message} />
       <Button
         isSubmitting={isSubmitting}
         error={errors.root?.message}

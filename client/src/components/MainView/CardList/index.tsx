@@ -19,14 +19,10 @@ import {
   verticalListSortingStrategy,
   sortableKeyboardCoordinates
 } from '@dnd-kit/sortable'
-import { useMutation } from '@tanstack/react-query'
-import { reorderCardsMutation } from '@/graphql/mutations'
-import useSkipSlice from '@/store/skippedAuthStore'
 
 const CardList = () => {
   const cards = useCardListSlice((state) => state.cards)
   const setCardsOrder = useCardListSlice((state) => state.setCardsOrder)
-  const skipped = useSkipSlice((state) => state.skipped)
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -38,25 +34,14 @@ const CardList = () => {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
 
-  const reorderMutation = useMutation({
-    mutationFn: async (cardIds: number[]) => {
-      if (!skipped) {
-        const result = await reorderCardsMutation.send({ input: cardIds })
-        if (result.errors) throw result.errors[0].message
-        return result.data?.reorderCards
-      }
-    }
-  })
-
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
 
     if (over && active.id !== over.id) {
       const oldIndex = cards.findIndex((card: Card) => card.id === active.id)
       const newIndex = cards.findIndex((card: Card) => card.id === over.id)
-      const newCards = arrayMove(cards, oldIndex, newIndex)
-      setCardsOrder(newCards)
-      reorderMutation.mutateAsync(newCards.map(card => Number(card.id)))
+      // TODO: persist tracker order when the REST API supports reordering.
+      setCardsOrder(arrayMove(cards, oldIndex, newIndex))
     }
   }
 

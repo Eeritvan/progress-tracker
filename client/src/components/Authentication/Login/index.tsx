@@ -1,35 +1,18 @@
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { loginMutation } from '@/graphql/mutations'
+import { login } from '@/api'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import FormField from '../../shared/FormField'
 import Button from '../../shared/Button'
-import {
-  object,
-  pipe,
-  string,
-  minLength,
-  number,
-  optional,
-  maxValue,
-  minValue,
-  InferInput
-} from 'valibot'
+import { object, pipe, string, minLength, InferInput } from 'valibot'
 
 const loginSchema = object({
   username: pipe(
     string('username is required'),
     minLength(3, 'Needs to be at least 3 characters')
   ),
-  password: pipe(
-    string('password is required')
-  ),
-  totp: optional(pipe(
-    number('must be a number'),
-    minValue(0, 'incorrect totp format'),
-    maxValue(999999, 'incorrect totp format')
-  ))
+  password: string('password is required')
 })
 
 type FormData = InferInput<typeof loginSchema>
@@ -48,50 +31,40 @@ const Login = () => {
   })
 
   const loginMutate = useMutation({
-    mutationFn: async (data: FormData) => {
-      const result = await loginMutation
-        .send({
-          username: data.username,
-          password: data.password,
-          totp: data.totp ? data.totp : null
-        })
-      if (result.errors) throw result.errors[0].message
-      const userData = result.data?.login
-      setItem(userData)
-      return userData
-    },
-    onError: (e) => { throw e },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['token'] })
+    mutationFn: (data: FormData) => login(data.username, data.password),
+    onSuccess: (user) => {
+      setItem(user)
+      queryClient.invalidateQueries({ queryKey: ['token'] })
+    }
   })
 
   const onSubmit: SubmitHandler<FormData> = async (data) => {
     try {
       await loginMutate.mutateAsync(data)
     } catch (error) {
-      setError('root', { message: error as unknown as string })
+      setError('root', {
+        message: error instanceof Error ? error.message : 'Login failed'
+      })
     }
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <FormField
-        type = 'text'
-        error = {errors.username?.message}
-        register = {register}
-        name = 'username'
-        placeholder = 'username'
+        type='text'
+        error={errors.username?.message}
+        register={register}
+        name='username'
+        placeholder='username'
       />
       <FormField
-        type = 'password'
-        error = {errors.password?.message}
-        register = {register}
-        name = 'password'
-        placeholder = 'password'
+        type='password'
+        error={errors.password?.message}
+        register={register}
+        name='password'
+        placeholder='password'
       />
-      <Button
-        isSubmitting = {isSubmitting}
-        error = {errors.root?.message}
-      />
+      <Button isSubmitting={isSubmitting} error={errors.root?.message} />
     </form>
   )
 }

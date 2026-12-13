@@ -1,8 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_USERS_SVC: string
-  readonly VITE_DATA_SVC: string
+  readonly VITE_API_URL?: string
 }
 
 interface ImportMeta {

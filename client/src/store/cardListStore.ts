@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { COLORS, ICONS } from '@/utils/constants'
 
 export interface Card {
-  id: number
+  id: string
   title: string
   desc?: string
   completedDays: Set<string>
@@ -14,8 +14,8 @@ interface CardListState {
   cards: Card[]
   setCardsOrder: (cards: Card[]) => void
   addNewCard: (card: Card) => void
-  deleteCard: (id: number) => void
-  toggleDay: (id: number) => void
+  deleteCard: (id: string) => void
+  toggleDay: (id: string) => void
   resetCards: () => void
 }
 
@@ -26,11 +26,11 @@ const useCardListSlice = create<CardListState>((set) => ({
     set((state) => ({
       cards: [card, ...state.cards]
     })),
-  deleteCard: (id: number) =>
+  deleteCard: (id: string) =>
     set((state) => ({
       cards: state.cards.filter((card) => card.id !== id)
     })),
-  toggleDay: (id: number) => {
+  toggleDay: (id: string) => {
     const today = new Date().toLocaleDateString('en-CA')
 
     set((state) => ({

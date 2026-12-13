@@ -1,7 +1,7 @@
 import { SubmitHandler, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { registerMutation } from '@/graphql/mutations'
+import { register as registerUser } from '@/api'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import FormField from '../../shared/FormField'
 import Button from '../../shared/Button'
@@ -55,56 +55,51 @@ const Register = () => {
   })
 
   const registerMutate = useMutation({
-    mutationFn: async (data: FormData) => {
-      const result = await registerMutation
-        .send({
-          username: data.username,
-          password: data.password
-        })
-      if (result.errors) throw result.errors[0].message
-      const userData = result.data?.createUser
-      setItem(userData)
-      return userData
-    },
-    onError: (e) => { throw e },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['token'] })
+    mutationFn: (data: FormData) => registerUser(
+      data.username,
+      data.password,
+      data.passwordConfirm
+    ),
+    onSuccess: (user) => {
+      setItem(user)
+      queryClient.invalidateQueries({ queryKey: ['token'] })
+    }
   })
 
   const onSubmit: SubmitHandler<FormData> = async (data) => {
     try {
       await registerMutate.mutateAsync(data)
     } catch (error) {
-      setError('root', { message: error as unknown as string })
+      setError('root', {
+        message: error instanceof Error ? error.message : 'Registration failed'
+      })
     }
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <FormField
-        type = 'text'
-        error = {errors.username?.message}
-        register = {register}
-        name = 'username'
-        placeholder = 'username'
+        type='text'
+        error={errors.username?.message}
+        register={register}
+        name='username'
+        placeholder='username'
       />
       <FormField
-        type = 'password'
-        error = {errors.password?.message}
-        register = {register}
-        name = 'password'
-        placeholder = 'password'
+        type='password'
+        error={errors.password?.message}
+        register={register}
+        name='password'
+        placeholder='password'
       />
       <FormField
-        type = 'password'
-        error = {errors.passwordConfirm?.message}
-        register = {register}
-        name = 'passwordConfirm'
-        placeholder = 'confirm password'
+        type='password'
+        error={errors.passwordConfirm?.message}
+        register={register}
+        name='passwordConfirm'
+        placeholder='confirm password'
       />
-      <Button
-        isSubmitting = {isSubmitting}
-        error = {errors.root?.message}
-      />
+      <Button isSubmitting={isSubmitting} error={errors.root?.message} />
     </form>
   )
 }
