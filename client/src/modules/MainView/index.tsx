@@ -3,9 +3,9 @@ import TopBar from './TopBar'
 
 const MainView = () => {
   return (
-    <div className='container w-150'>
+    <div class='container w-150'>
       <TopBar />
-      <CardList />
+      {/*<CardList />*/}
     </div>
   )
 }

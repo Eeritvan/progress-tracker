@@ -1,12 +1,12 @@
-import { useEffect } from 'react'
+import { onSettled } from 'solid-js'
 
 export const useEscapeKey = (onEscape: () => void) => {
-  useEffect(() => {
+  onSettled(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onEscape()
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onEscape])
+  })
 }

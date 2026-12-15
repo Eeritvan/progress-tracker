@@ -1,30 +1,35 @@
-import { Link, Route, Switch } from 'wouter'
-import Selector from './Selector'
-import Login from './Login'
-import Register from './Register'
-import useSkipSlice from '@/lib/store/skippedAuthStore'
+// import { Link, Route, Switch } from 'wouter'
+// import Selector from './Selector'
+// import Login from './Login'
+// import Register from './Register'
+// import useSkipSlice from '@/lib/store/skippedAuthStore'
+
+import Login from "./Login"
+import Register from "./Register"
 
 const Authentication = () => {
-  const setSkip = useSkipSlice((state) => state.setSkip)
+  // const setSkip = useSkipSlice((state) => state.setSkip)
 
   return (
     <>
-      <Selector>
+      {/*<Selector>
         <Link to='/login'> Login </Link>
         <Link to='/register'> Register </Link>
-      </Selector>
-      <Switch>
+      </Selector>*/}
+      {/*<Switch>
         <Route path='/login' component={Login}/>
         <Route path='/register' component={Register}/>
-      </Switch>
+      </Switch>*/}
 
+      {/*<Login />
+      <Register />*/}
       <br />
-      <button
-        className="cursor-pointer"
-        onClick={() => setSkip()}
+      {/*<button
+        class="cursor-pointer"
+        // onClick={() => setSkip()}
       >
         Try without logging in!
-      </button>
+      </button>*/}
     </>
   )
 }

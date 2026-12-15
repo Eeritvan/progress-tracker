@@ -31,18 +31,18 @@ const Selector = ({ children }: SelectorProps) => {
   })
 
   return (
-    <div className='flex flex-col w-100'>
-      <div className='relative rounded-xl grid bg-sliderbg h-12 p-1'>
+    <div class='flex flex-col w-100'>
+      <div class='relative rounded-xl grid bg-sliderbg h-12 p-1'>
         {activeIndex !== -1 &&
         <div
-          className='relative rounded-xl bg-sliderfore transition-all
+          class='relative rounded-xl bg-sliderfore transition-all
             duration-200 row-start-1 col-start-1 no-color-transition'
           style={{
             width: `${100/childCount}%`,
             transform: `translateX(${activeIndex * 100}%)`
           }}
         />}
-        <div className="flex row-start-1 col-start-1">
+        <div class="flex row-start-1 col-start-1">
           {styledSChildren}
         </div>
       </div>

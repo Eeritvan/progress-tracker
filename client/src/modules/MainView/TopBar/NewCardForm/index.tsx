@@ -1,182 +1,100 @@
-import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { createSignal } from 'solid-js'
+import { createTracker } from '@/api'
 import Button from '@/lib/components/Button'
 import FormField from '@/lib/components/FormField'
+import { COLORS, ICONS } from '@/lib/utils/constants'
 import ColorSelector from './ColorSelector'
 import IconSelector from './IconSelector'
-import type { Card } from '@/lib/types/card'
-import { useCardQueryScope } from '@/lib/hooks/useCardsQuery'
-import { COLORS, ICONS } from '@/lib/utils/constants'
-import { createTracker } from '@/api'
-import { trackerToCard } from '@/lib/utils/trackerToCard'
 
 type Color = (typeof COLORS)[number]
 type Icon = (typeof ICONS)[number]
 
-interface CardData {
-  title: string
-  desc: string
-  color: Color
-  icon: Icon
-}
+const validateTitle = (value: string) =>
+  value.length < 3 ? 'Needs to be at least 3 characters' : undefined
 
-interface NewCardFormData extends Omit<CardData, 'color' | 'icon'> {
-  color: Color | ''
-  icon: Icon | ''
-}
+const NewCardForm = () => {
+  const [title, setTitle] = createSignal('')
+  const [desc, setDesc] = createSignal('')
+  const [color, setColor] = createSignal<Color | ''>('')
+  const [icon, setIcon] = createSignal<Icon | ''>('')
+  const [showValidationErrors, setShowValidationErrors] = createSignal(false)
+  const [isSubmitting, setIsSubmitting] = createSignal(false)
+  const [submitError, setSubmitError] = createSignal<string | undefined>()
 
-const defaultValues: NewCardFormData = {
-  title: '',
-  desc: '',
-  color: '',
-  icon: ''
-}
+  const titleError = () =>
+    showValidationErrors() ? validateTitle(title()) : undefined
+  const colorError = () =>
+    showValidationErrors() && color() === ''
+      ? 'Please select your color.'
+      : undefined
+  const iconError = () =>
+    showValidationErrors() && icon() === ''
+      ? 'Please select your icon.'
+      : undefined
 
-const NewCardform = () => {
-  const queryClient = useQueryClient()
-  const { isGuest, queryKey } = useCardQueryScope()
-  const [submitError, setSubmitError] = useState<string>()
+  const handleSubmit = async (event: SubmitEvent) => {
+    event.preventDefault()
+    if (isSubmitting()) return
 
-  const addCardMutate = useMutation({
-    mutationFn: (data: CardData) =>
-      createTracker(data.title, data.desc || ''),
-    onSuccess: async (tracker, data) => {
-      await queryClient.cancelQueries({ queryKey })
-      const card = {
-        ...trackerToCard(tracker),
-        color: data.color,
-        icon: data.icon
-      }
-      queryClient.setQueryData<Card[]>(queryKey, (cards) => [
-        card,
-        ...(cards ?? [])
-      ])
+    setShowValidationErrors(true)
+    setSubmitError(undefined)
+
+    const titleValue = title()
+    const descValue = desc()
+    const selectedColor = color()
+    const selectedIcon = icon()
+
+    if (
+      validateTitle(titleValue) ||
+      selectedColor === '' ||
+      selectedIcon === ''
+    ) {
+      return
     }
-  })
 
-  const form = useForm({
-    defaultValues,
-    validationLogic: revalidateLogic({
-      mode: 'submit',
-      modeAfterSubmission: 'change'
-    }),
-    onSubmit: async ({ value }) => {
-      setSubmitError(undefined)
-      if (value.color === '' || value.icon === '') return
+    setIsSubmitting(true)
 
-      const data: CardData = {
-        ...value,
-        color: value.color,
-        icon: value.icon
-      }
-
-      try {
-        if (!isGuest) {
-          await addCardMutate.mutateAsync(data)
-        } else {
-          const newCard: Card = {
-            id: crypto.randomUUID(),
-            title: data.title,
-            desc: data.desc,
-            completedDays: new Set<string>(),
-            color: data.color,
-            icon: data.icon
-          }
-          queryClient.setQueryData<Card[]>(queryKey, (cards) => [
-            newCard,
-            ...(cards ?? [])
-          ])
-        }
-      } catch (error) {
-        setSubmitError(
-          error instanceof Error ? error.message : 'Could not create tracker'
-        )
-      }
+    try {
+      await createTracker(titleValue, descValue || '')
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : 'Could not create tracker',
+      )
+    } finally {
+      setIsSubmitting(false)
     }
-  })
+  }
 
   return (
-    <form
-      className='bg-cardbg rounded-xl p-2'
-      onSubmit={(event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        void form.handleSubmit()
-      }}
-    >
-      <form.Field
+    <form class='bg-cardbg rounded-xl p-2' onSubmit={handleSubmit}>
+      <FormField
+        type='text'
+        error={titleError()}
         name='title'
-        validators={{
-          onChange: ({ value }) =>
-            value.length < 3 ? 'Needs to be at least 3 characters' : undefined
-        }}
-      >
-        {(field) => (
-          <FormField
-            type='text'
-            error={field.state.meta.errors[0]}
-            name={field.name}
-            value={field.state.value}
-            onChange={field.handleChange}
-            onBlur={field.handleBlur}
-            placeholder='title'
-          />
-        )}
-      </form.Field>
-      <form.Field name='desc'>
-        {(field) => (
-          <FormField
-            type='text'
-            error={field.state.meta.errors[0]}
-            name={field.name}
-            value={field.state.value}
-            onChange={field.handleChange}
-            onBlur={field.handleBlur}
-            placeholder='description'
-          />
-        )}
-      </form.Field>
-      <form.Field
-        name='color'
-        validators={{
-          onChange: ({ value }) =>
-            value === '' ? 'Please select your color.' : undefined
-        }}
-      >
-        {(field) => (
-          <ColorSelector
-            value={field.state.value}
-            onChange={(color) => field.handleChange(color)}
-            onBlur={field.handleBlur}
-            error={field.state.meta.errors[0]}
-          />
-        )}
-      </form.Field>
-      <form.Field
-        name='icon'
-        validators={{
-          onChange: ({ value }) =>
-            value === '' ? 'Please select your icon.' : undefined
-        }}
-      >
-        {(field) => (
-          <IconSelector
-            value={field.state.value}
-            onChange={(icon) => field.handleChange(icon)}
-            onBlur={field.handleBlur}
-            error={field.state.meta.errors[0]}
-          />
-        )}
-      </form.Field>
-      <form.Subscribe
-        selector={(state) => state.isSubmitting}
-        children={(isSubmitting) => (
-          <Button isSubmitting={isSubmitting} error={submitError} />
-        )}
+        value={title()}
+        onChange={setTitle}
+        placeholder='title'
       />
+      <FormField
+        type='text'
+        name='desc'
+        value={desc()}
+        onChange={setDesc}
+        placeholder='description'
+      />
+      <ColorSelector
+        value={color()}
+        onChange={setColor}
+        error={colorError()}
+      />
+      <IconSelector
+        value={icon()}
+        onChange={setIcon}
+        error={iconError()}
+      />
+      <Button isSubmitting={isSubmitting()} error={submitError()} />
     </form>
   )
 }
 
-export default NewCardform
+export default NewCardForm

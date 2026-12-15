@@ -11,7 +11,7 @@ import {
   NotebookPen,
   Coffee,
   Wallet
-} from 'lucide-react'
+} from '@lucide/solid'
 import { ICONS } from '@/lib/utils/constants'
 
 type IconName = (typeof ICONS)[number]

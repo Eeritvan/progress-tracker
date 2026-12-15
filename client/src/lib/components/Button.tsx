@@ -1,18 +1,19 @@
 interface Props {
-  isSubmitting: boolean
+  isSubmitting?: boolean
   error?: string
 }
 
-const Button = ({ isSubmitting, error }: Props) => {
+const Button = (props: Props) => {
   return (
     <>
-      <button disabled={isSubmitting}
+      <button
+        disabled={props.isSubmitting}
         type='submit'
-        className='bg-blue-600 rounded-xl h-12 w-100 text-white font-bold'
+        class='bg-blue-600 rounded-xl h-12 w-100 text-white font-bold'
       >
-        {isSubmitting ? 'loading' : 'Continue'}
+        {props.isSubmitting ? 'loading' : 'Continue'}
       </button>
-      {error && <p>{error}</p>}
+      {props.error && <p>{props.error}</p>}
     </>
   )
 }

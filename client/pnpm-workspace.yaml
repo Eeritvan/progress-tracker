@@ -2,3 +2,6 @@ allowBuilds:
   '@parcel/watcher': true
   esbuild: true
   msgpackr-extract: true
+minimumReleaseAgeExclude:
+  - '@tanstack/form-core@2.0.0-alpha.4'
+  - '@tanstack/solid-form@2.0.0-alpha.4'

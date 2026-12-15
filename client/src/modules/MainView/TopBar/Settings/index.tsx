@@ -4,7 +4,7 @@ import LogOut from './LogOut'
 
 const Settings = () => {
   return (
-    <div className='w-150 bg-cardbg rounded-xl p-2'>
+    <div class='w-150 bg-cardbg rounded-xl p-2'>
       <ThemeSelector />
       <Reset />
       <LogOut />

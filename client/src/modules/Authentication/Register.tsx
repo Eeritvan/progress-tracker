@@ -1,135 +1,98 @@
-import { revalidateLogic, useForm } from '@tanstack/react-form'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { register as registerUser } from './api'
-import { useLocalStorage } from '@/lib/hooks/useLocalStorage'
-import FormField from '@/lib/components/FormField'
-import Button from '@/lib/components/Button'
+import { createSignal } from "solid-js"
+import Button from "@/lib/components/Button"
+import FormField from "@/lib/components/FormField"
+import { useLocalStorage } from "@/lib/hooks/useLocalStorage"
+import { register as registerUser } from "./api"
 
-interface FormData {
-  username: string
-  password: string
-  passwordConfirm: string
+const validateUsername = (value: string) =>
+  value.length < 3 ? "Needs to be at least 3 characters" : undefined
+
+const validatePassword = (value: string) => {
+  if (value.length === 0) return "Password can't be empty"
+  if (value.length < 8) return "Password must be at least 8 characters long"
+  return undefined
 }
 
+const validatePasswordConfirm = (value: string, password: string) =>
+  value === password ? undefined : "The two passwords do not match."
+
 const Register = () => {
-  const queryClient = useQueryClient()
-  const { setItem } = useLocalStorage('user-info')
-  const [submitError, setSubmitError] = useState<string>()
+  const [username, setUsername] = createSignal("")
+  const [password, setPassword] = createSignal("")
+  const [passwordConfirm, setPasswordConfirm] = createSignal("")
+  const [showValidationErrors, setShowValidationErrors] = createSignal(false)
+  const [isSubmitting, setIsSubmitting] = createSignal(false)
+  const [submitError, setSubmitError] = createSignal<string | undefined>()
+  const { setItem } = useLocalStorage("user-info")
 
-  const registerMutate = useMutation({
-    mutationFn: (data: FormData) => registerUser(
-      data.username,
-      data.password,
-      data.passwordConfirm
-    ),
-    onSuccess: (user) => {
+  const usernameError = () =>
+    showValidationErrors() ? validateUsername(username()) : undefined
+  const passwordError = () =>
+    showValidationErrors() ? validatePassword(password()) : undefined
+  const passwordConfirmError = () =>
+    showValidationErrors()
+      ? validatePasswordConfirm(passwordConfirm(), password())
+      : undefined
+
+  const handleSubmit = async (event: SubmitEvent) => {
+    event.preventDefault()
+    if (isSubmitting()) return
+
+    setShowValidationErrors(true)
+    setSubmitError(undefined)
+
+    const validationErrors = [
+      validateUsername(username()),
+      validatePassword(password()),
+      validatePasswordConfirm(passwordConfirm(), password()),
+    ]
+    if (validationErrors.some(Boolean)) return
+
+    setIsSubmitting(true)
+
+    try {
+      const user = await registerUser(
+        username(),
+        password(),
+        passwordConfirm(),
+      )
       setItem(user)
-      queryClient.invalidateQueries({ queryKey: ['token'] })
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : "Registration failed",
+      )
+    } finally {
+      setIsSubmitting(false)
     }
-  })
-
-  const form = useForm({
-    defaultValues: {
-      username: '',
-      password: '',
-      passwordConfirm: ''
-    },
-    validationLogic: revalidateLogic({
-      mode: 'submit',
-      modeAfterSubmission: 'change'
-    }),
-    onSubmit: async ({ value }) => {
-      setSubmitError(undefined)
-      try {
-        await registerMutate.mutateAsync(value)
-      } catch (error) {
-        setSubmitError(
-          error instanceof Error ? error.message : 'Registration failed'
-        )
-      }
-    }
-  })
+  }
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        event.stopPropagation()
-        form.handleSubmit()
-      }}
-    >
-      <form.Field
-        name='username'
-        validators={{
-          onChange: ({ value }) =>
-            value.length < 3 ? 'Needs to be at least 3 characters' : undefined
-        }}
-      >
-        {(field) => (
-          <FormField
-            type='text'
-            error={field.state.meta.errors[0]}
-            name={field.name}
-            value={field.state.value}
-            onChange={field.handleChange}
-            onBlur={field.handleBlur}
-            placeholder='username'
-          />
-        )}
-      </form.Field>
-      <form.Field
-        name='password'
-        validators={{
-          onChange: ({ value }) => {
-            if (value.length === 0) return 'password cant be empty'
-            if (value.length < 8) {
-              return 'the password must be at least 8 characters long'
-            }
-            return undefined
-          }
-        }}
-      >
-        {(field) => (
-          <FormField
-            type='password'
-            error={field.state.meta.errors[0]}
-            name={field.name}
-            value={field.state.value}
-            onChange={field.handleChange}
-            onBlur={field.handleBlur}
-            placeholder='password'
-          />
-        )}
-      </form.Field>
-      <form.Field
-        name='passwordConfirm'
-        validators={{
-          onChangeListenTo: ['password'],
-          onChange: ({ value, fieldApi }) =>
-            value === fieldApi.form.getFieldValue('password')
-              ? undefined
-              : 'The two passwords do not match.'
-        }}
-      >
-        {(field) => (
-          <FormField
-            type='password'
-            error={field.state.meta.errors[0]}
-            name={field.name}
-            value={field.state.value}
-            onChange={field.handleChange}
-            onBlur={field.handleBlur}
-            placeholder='confirm password'
-          />
-        )}
-      </form.Field>
-      <form.Subscribe
-        selector={(state) => state.isSubmitting}
-        children={(isSubmitting) => (
-          <Button isSubmitting={isSubmitting} error={submitError} />
-        )}
+    <form onSubmit={handleSubmit}>
+      <FormField
+        type="text"
+        error={usernameError()}
+        name="username"
+        value={username()}
+        onChange={setUsername}
+        placeholder="username"
       />
+      <FormField
+        type="password"
+        error={passwordError()}
+        name="password"
+        value={password()}
+        onChange={setPassword}
+        placeholder="password"
+      />
+      <FormField
+        type="password"
+        error={passwordConfirmError()}
+        name="passwordConfirm"
+        value={passwordConfirm()}
+        onChange={setPasswordConfirm}
+        placeholder="confirm password"
+      />
+      <Button isSubmitting={isSubmitting()} error={submitError()} />
     </form>
   )
 }

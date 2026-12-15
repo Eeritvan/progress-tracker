@@ -1,43 +1,24 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { logout } from '@/api'
-import { useLocalStorage } from '@/lib/hooks/useLocalStorage'
-import useSkipSlice from '@/lib/store/skippedAuthStore'
-import { cardQueryKeys } from '@/lib/hooks/useCardsQuery'
+import { logout } from "@/api"
+import { useLocalStorage } from "@/lib/hooks/useLocalStorage"
+import useSkipSlice from "@/lib/store/skippedAuthStore"
 
 const LogOut = () => {
-  const queryClient = useQueryClient()
-  const { removeItem } = useLocalStorage('user-info')
-  const skipped = useSkipSlice((state) => state.skipped)
-  const resetSkip = useSkipSlice((state) => state.resetSkip)
-
-  const logoutMutation = useMutation({
-    mutationFn: logout,
-    onSuccess: async () => {
-      removeItem()
-      await queryClient.invalidateQueries({ queryKey: ['token'] })
-      queryClient.removeQueries({ queryKey: cardQueryKeys.all })
-    }
-  })
-
+  const { removeItem } = useLocalStorage("user-info")
   const handleLogout = async () => {
-    const answer = confirm('are you sure?')
-    if (!answer) return
+    if (!window.confirm("Are you sure?")) return
 
+    const { skipped, resetSkip } = useSkipSlice.getState()
     if (skipped) {
-      queryClient.removeQueries({ queryKey: cardQueryKeys.guest })
       resetSkip()
       return
     }
 
-    try {
-      await logoutMutation.mutateAsync()
-    } catch (error) {
-      alert(error instanceof Error ? error.message : 'Logout failed')
-    }
+    await logout()
+    removeItem()
   }
 
   return (
-    <button onClick={() => handleLogout()}>
+    <button onClick={handleLogout}>
       logout
     </button>
   )
